@@ -19,7 +19,7 @@ import { AksiKomponen, PilihanPakaiKomponen, TambahKomponen } from "./komponen-k
 import { TombolKirimWa } from "./pemberitahuan-klien";
 import { PerbaruiStatus } from "./perbarui-status";
 import type { DataPesan } from "@/lib/whatsapp";
-import { Badge, ButtonLink, Card, cx, Ikon, StatusBadge } from "@/components/ui";
+import { Badge, ButtonLink, Card, cx, Ikon, StatusBadge, type NamaIkon } from "@/components/ui";
 import { formatNomorWa, formatRupiah, formatTanggal, formatTanggalWaktu } from "@/lib/format";
 import {
   nomorTahap,
@@ -31,6 +31,7 @@ import {
 import { LABEL_JENIS_RINCIAN, type JenisRincian } from "@/lib/tiket/estimasi";
 import { formatToken, pathStatus } from "@/lib/tiket/kode-akses";
 import { hitungGaransi, isianDariBaris, labelLamaGaransi, tampilanPengadaan, type Garansi } from "@/lib/tiket/komponen";
+import { kondisiTiket, type Kondisi } from "@/lib/tiket/kondisi";
 import { isAktif, menungguPersetujuan, STATUS, tampilanStatus } from "@/lib/tiket/status";
 import { hariTerlambat, jatuhTempoBesok } from "@/lib/tiket/terlambat";
 
@@ -127,6 +128,47 @@ export function HeaderTiket({ t, sekarang, wa }: { t: DetailTiket; sekarang: Dat
 
       <Lintasan t={t} />
     </Card>
+  );
+}
+
+const GAYA_KONDISI: Record<Kondisi["nada"], { kotak: string; ikon: NamaIkon; teksIkon: string }> = {
+  info: { kotak: "border-blue-200 bg-primary-soft/60", ikon: "info", teksIkon: "text-primary" },
+  peringatan: { kotak: "border-amber-300 bg-amber-50", ikon: "hourglass", teksIkon: "text-amber-800" },
+  sukses: { kotak: "border-teal-200 bg-teal-50", ikon: "checkCircle", teksIkon: "text-teal" },
+  bahaya: { kotak: "border-red-200 bg-danger-soft", ikon: "alert", teksIkon: "text-red-700" },
+  netral: { kotak: "border-slate-200 bg-slate-50", ikon: "lock", teksIkon: "text-slate-600" },
+};
+
+/** Kartu "Langkah sekarang": tampilan dan tindakan berbeda untuk setiap kondisi tiket. */
+export function KartuLangkah({ t }: { t: DetailTiket }) {
+  const k = kondisiTiket({
+    status: t.status,
+    keputusan: t.keputusan,
+    estimasi_biaya: t.estimasi_biaya === null ? null : Number(t.estimasi_biaya),
+    spare_part: t.spare_part,
+  });
+  const gaya = GAYA_KONDISI[k.nada];
+  return (
+    <section aria-label="Langkah sekarang" data-kondisi={k.kunci} className={cx("flex flex-col gap-3 rounded-card border p-4 md:flex-row md:items-center md:justify-between md:p-5", gaya.kotak)}>
+      <div className="flex min-w-0 items-start gap-3">
+        <Ikon nama={gaya.ikon} className={cx("mt-0.5 shrink-0", gaya.teksIkon)} />
+        <div className="min-w-0">
+          <p className="text-xs font-semibold tracking-wide text-muted uppercase">Langkah sekarang</p>
+          <h2 className="text-[15px] font-bold text-ink">{k.judul}</h2>
+          <p className="mt-0.5 text-[13px] text-slate-700">{k.uraian}</p>
+          {k.berikutnya && (
+            <p className="mt-1.5 text-xs text-muted">
+              Berikutnya: <strong className="text-ink">{k.berikutnya}</strong>
+            </p>
+          )}
+        </div>
+      </div>
+      {k.tab && k.labelTab && (
+        <ButtonLink href={`/tiket/${t.tiket_id}?tab=${k.tab}`} varian="sekunder" className="shrink-0 self-start md:self-center">
+          {k.labelTab}
+        </ButtonLink>
+      )}
+    </section>
   );
 }
 

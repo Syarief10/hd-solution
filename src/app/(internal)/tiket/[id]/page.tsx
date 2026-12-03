@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { HeaderTiket, TabEstimasi, TabInformasi, TabKomponen, TabProgres, TabTransaksi } from "./bagian";
+import { HeaderTiket, KartuLangkah, TabEstimasi, TabInformasi, TabKomponen, TabProgres, TabTransaksi } from "./bagian";
 import { NavTab } from "./nav-tab";
 import { PanelPemberitahuan } from "./pemberitahuan-klien";
 import { susunPesanTiket } from "@/lib/tiket/pesan";
@@ -45,6 +45,7 @@ async function IsiDetail({ params, searchParams }: Props) {
         <span className="tabular-nums">{t.nomor_tiket}</span>
       </nav>
       <HeaderTiket t={t} sekarang={sekarang} wa={{ nomorWa: wa.nomorWa, data: wa.data }} />
+      <KartuLangkah t={t} />
       <div className="grid items-start gap-4 md:gap-5 xl:grid-cols-[minmax(0,1fr)_340px]">
         <div className="flex min-w-0 flex-col gap-4 md:gap-5">
           <NavTab tiketId={t.tiket_id} aktif={aktif} />
