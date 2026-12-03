@@ -131,7 +131,8 @@ test.describe("@tulis alur utama Iterasi 1", () => {
     await page.getByRole("button", { name: "Catat Disetujui" }).click();
     await expect(page.getByText("Disetujui", { exact: true })).toBeVisible();
 
-    await ubahStatus(page, "Dikerjakan");
+    // Status otomatis: estimasi disetujui langsung memajukan tiket ke Dikerjakan (tanpa dialog).
+    await expect(page.getByText("Status otomatis menjadi Dikerjakan")).toBeVisible();
     // Komponen ditunggu dari dialog status tercatat di tab Komponen, lalu dilengkapi di sana.
     await ubahStatus(page, "Menunggu Komponen", async (d) => {
       await d.getByLabel("Komponen yang ditunggu").fill("Adaptor 19V 65W");
@@ -147,7 +148,8 @@ test.describe("@tulis alur utama Iterasi 1", () => {
     await expect(daftar).toContainText("Terpasang");
     await expect(daftar).toContainText("Saat unit diserahkan");
 
-    await ubahStatus(page, "Dikerjakan");
+    // Semua komponen sudah tiba: status otomatis kembali ke Dikerjakan.
+    await expect(page.getByText("Status otomatis menjadi Dikerjakan")).toBeVisible();
     await ubahStatus(page, "Pengujian");
     await ubahStatus(page, "Siap Diambil", async (d) => {
       await d.getByLabel("Hasil pengujian lolos").check();

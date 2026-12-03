@@ -139,6 +139,7 @@ test.describe("@tulis alur Iterasi 2", () => {
     await page.getByRole("button", { name: "Simpan Tindak Lanjut" }).click();
     await expect(page.getByText(/pelanggan dihubungi via telepon/)).toBeVisible();
     await page.getByRole("button", { name: "Catat Disetujui" }).click();
+    await expect(page.getByText("Status otomatis menjadi Dikerjakan")).toBeVisible();
 
     // 4. Halaman pelanggan menampilkan estimasi yang disetujui.
     const pelanggan = await page.context().newPage();
@@ -161,7 +162,7 @@ test.describe("@tulis alur Iterasi 2", () => {
     await expect(page.getByRole("list", { name: "Daftar komponen" })).toContainText("Terpasang");
 
     // 6. Dikerjakan → Pengujian → Siap Diambil (dengan pemberitahuan), lalu tutup tiket.
-    await ubahStatus(page, "Dikerjakan");
+    await expect(page.getByText("Status otomatis menjadi Dikerjakan")).toBeVisible();
     await ubahStatus(page, "Pengujian");
     await ubahStatus(
       page,

@@ -11,7 +11,8 @@ import { tanggalJakarta } from "@/lib/format";
 import { TINDAK_LANJUT } from "@/lib/whatsapp";
 import { BUCKET_FOTO, MAKS_FOTO, pathValid } from "@/lib/foto";
 import { butuhBiaya, susunCatatan, validasiIsianStatus, type IsianStatus } from "@/lib/tiket/perbarui";
-import { DAFTAR_STATUS, isAktif } from "@/lib/tiket/status";
+import { rangkaiOtomatis } from "@/lib/tiket/otomatis";
+import { DAFTAR_STATUS, isAktif, STATUS } from "@/lib/tiket/status";
 import { createClient } from "@/lib/supabase/server";
 
 export type HasilAksi = { ok: true; pesan?: string } | { ok: false; pesan: string };
@@ -44,6 +45,30 @@ function catat(aksi: string, error: { code?: string; message: string }) {
   console.error(`[detail-tiket] ${aksi} gagal: ${error.code ?? "-"} ${error.message}`);
 }
 
+type KlienDb = Awaited<ReturnType<typeof createClient>>;
+
+/**
+ * Setelah data tersimpan, majukan status otomatis bila datanya sudah memenuhi syarat
+ * (lihat lib/tiket/otomatis.ts). Setiap perpindahan tercatat di riwayat lewat perbarui_status.
+ * Kegagalan di sini tidak membatalkan penyimpanan data; hasilnya hanya tidak ada pesan tambahan.
+ * Mengembalikan kalimat untuk toast, contoh "Status otomatis menjadi Pemeriksaan.", atau "".
+ */
+async function majukanOtomatis(db: KlienDb, tiketId: string): Promise<string> {
+  const { data, error } = await db.from("tiket").select("status, keputusan, diagnosis, spare_part ( status_pengadaan )").eq("tiket_id", tiketId).maybeSingle();
+  if (error || !data) return "";
+  const rangkai = rangkaiOtomatis(data);
+  let terakhir = "";
+  for (const l of rangkai) {
+    const { error: e } = await db.rpc("perbarui_status", { p_tiket_id: tiketId, p_status: l.ke, p_catatan: `Otomatis: ${l.alasan}` });
+    if (e) {
+      catat(`status otomatis ke ${l.ke}`, e);
+      break;
+    }
+    terakhir = STATUS[l.ke].label;
+  }
+  return terakhir ? ` Status otomatis menjadi ${terakhir}.` : "";
+}
+
 // ---------------------------------------------------------------------------
 // Progres & Pemeriksaan
 // ---------------------------------------------------------------------------
@@ -58,7 +83,7 @@ export async function simpanDiagnosis(tiketId: string, diagnosis: string): Promi
     catat("simpan diagnosis", error);
     return { ok: false, pesan: pesanDatabase(error) };
   }
-  return { ok: true, pesan: "Hasil diagnosis tersimpan" };
+  return { ok: true, pesan: `Hasil diagnosis tersimpan.${await majukanOtomatis(s.db, tiketId)}` };
 }
 
 /** Tambah catatan pengerjaan bertanggal tanpa mengubah status (K7). Waktu diisi database. */
@@ -175,7 +200,8 @@ export async function catatKeputusan(tiketId: string, isian: z.input<typeof skem
     catat("catat keputusan", error);
     return { ok: false, pesan: pesanDatabase(error) };
   }
-  return { ok: true, pesan: isi.data.keputusan === "disetujui" ? "Estimasi dicatat disetujui" : "Estimasi dicatat ditolak" };
+  const otomatis = isi.data.keputusan === "disetujui" ? await majukanOtomatis(s.db, tiketId) : "";
+  return { ok: true, pesan: `${isi.data.keputusan === "disetujui" ? "Estimasi dicatat disetujui." : "Estimasi dicatat ditolak."}${otomatis}` };
 }
 
 /** Kembalikan keputusan ke Menunggu, hanya selama pekerjaan belum dimulai. */
@@ -235,7 +261,7 @@ export async function simpanKomponen(tiketId: string, komponenId: string | null,
   }
   // Komponen pertama menandai tiket "Ada komponen" bila belum ditentukan.
   if (s.t.pakai_komponen === null) await s.db.from("tiket").update({ pakai_komponen: true }).eq("tiket_id", tiketId);
-  return { ok: true, pesan: komponenId === null ? "Komponen ditambahkan" : "Komponen diperbarui" };
+  return { ok: true, pesan: `${komponenId === null ? "Komponen ditambahkan." : "Komponen diperbarui."}${await majukanOtomatis(s.db, tiketId)}` };
 }
 
 export async function hapusKomponen(tiketId: string, komponenId: string): Promise<HasilAksi> {
@@ -247,7 +273,7 @@ export async function hapusKomponen(tiketId: string, komponenId: string): Promis
     catat("hapus komponen", error);
     return { ok: false, pesan: pesanDatabase(error) };
   }
-  return { ok: true, pesan: "Komponen dihapus" };
+  return { ok: true, pesan: `Komponen dihapus.${await majukanOtomatis(s.db, tiketId)}` };
 }
 
 // ---------------------------------------------------------------------------
