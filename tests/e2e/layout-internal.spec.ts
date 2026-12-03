@@ -21,10 +21,10 @@ test.describe("@login layout desktop", () => {
   test("sidebar berisi menu dan menandai halaman aktif", async ({ page }) => {
     await masuk(page);
     const nav = page.getByRole("navigation", { name: "Navigasi utama" }).first();
-    for (const label of ["Dasbor", "Tiket Servis", "Garansi Komponen", "Rekap Pendapatan"]) {
+    for (const label of ["Dashboard", "Tiket Servis", "Garansi Komponen", "Rekap Pendapatan"]) {
       await expect(nav.getByRole("link", { name: new RegExp(label) })).toBeVisible();
     }
-    await expect(nav.getByRole("link", { name: "Dasbor" })).toHaveAttribute("aria-current", "page");
+    await expect(nav.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
 
     await nav.getByRole("link", { name: /Garansi Komponen/ }).click();
     await expect(page).toHaveURL(/\/garansi$/);

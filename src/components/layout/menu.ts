@@ -11,7 +11,7 @@ export type ItemMenu = {
 // Menu area internal sesuai mockup (perancangan §7). Garansi dan Rekap tetap tampil;
 // halamannya menampilkan "Segera hadir" sampai iterasinya.
 export const MENU: ItemMenu[] = [
-  { href: "/dashboard", label: "Dasbor", labelPendek: "Dasbor", ikon: "grid" },
+  { href: "/dashboard", label: "Dashboard", labelPendek: "Dashboard", ikon: "grid" },
   { href: "/tiket", label: "Tiket Servis", labelPendek: "Tiket", ikon: "ticket" },
   { href: "/garansi", label: "Garansi Komponen", labelPendek: "Garansi", ikon: "shield" },
   { href: "/rekap", label: "Rekap Pendapatan", labelPendek: "Pendapatan", ikon: "chart" },

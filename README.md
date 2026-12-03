@@ -13,7 +13,7 @@ Next.js, React, Tailwind CSS, Supabase (PostgreSQL), Vercel, wa.me, Vitest, Play
 ## Struktur
 ```
 src/app/(auth)/login        Login pemilik
-src/app/(internal)/...      01 Dasbor, 02 Daftar Tiket, 03 Form Penerimaan, 04 Detail Tiket, 05 Garansi, 06 Rekap
+src/app/(internal)/...      01 Dashboard, 02 Daftar Tiket, 03 Form Penerimaan, 04 Detail Tiket, 05 Garansi, 06 Rekap
 src/app/status/...          07 Cek Status, 08 Detail Status (pelanggan, tanpa login)
 src/components/             Komponen UI
 src/lib/                    Supabase client, logika tiket, wa.me, validasi
