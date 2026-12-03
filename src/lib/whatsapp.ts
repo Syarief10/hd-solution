@@ -4,7 +4,7 @@
 // menandai Ya (terkirim) atau Belum (gagal, lalu wajib mencatat tindak lanjut).
 // PIN pengambilan TIDAK pernah dimasukkan ke pesan (aturan bisnis 5).
 import { formatRupiah, formatTanggal } from "@/lib/format";
-import { adalahStatus, STATUS } from "@/lib/tiket/status";
+import { adalahStatus, STATUS, TAHAP_LINTASAN, tahapDariStatus } from "@/lib/tiket/status";
 
 export const TINDAK_LANJUT = ["kirim_manual", "telepon", "coba_lagi"] as const;
 export type TindakLanjut = (typeof TINDAK_LANJUT)[number];
@@ -27,6 +27,8 @@ export type DataPesan = {
   nama: string;
   nomorTiket: string;
   perangkat: string;
+  /** Rincian unit untuk pesan, contoh "PC Desktop · S/N ABC123". Kosong jika tidak ada. */
+  unit?: string;
   /** Link status lengkap, contoh https://…/status/k7p2… */
   link: string;
 };
@@ -38,10 +40,31 @@ function sapaan(nama: string): string {
   return nama.trim().split(/\s+/)[0] || "Pelanggan";
 }
 
+/** Baris informasi unit: "Unit: Rakitan Ryzen 5 (PC Desktop · S/N …)". */
+function barisUnit(d: DataPesan): string {
+  return d.unit ? `Unit: ${d.perangkat} (${d.unit})` : `Unit: ${d.perangkat}`;
+}
+
+/**
+ * Progres dan kelanjutan proses untuk pelanggan: "Progres: tahap 3 dari 6 (Dikerjakan)" dan
+ * "Berikutnya: Sedang Diuji". Tiket yang sudah berakhir tidak punya tahap berikutnya.
+ */
+export function ringkasanProses(status: string): string[] {
+  const tahap = tahapDariStatus(status);
+  if (!adalahStatus(status) || !tahap) return [];
+  if (STATUS[status].akhir) return [`Progres: ${STATUS[status].labelPelanggan}.`];
+  const i = TAHAP_LINTASAN.indexOf(tahap);
+  const baris = [`Progres: tahap ${i + 1} dari ${TAHAP_LINTASAN.length} (${STATUS[status].labelPelanggan}).`];
+  const berikut = TAHAP_LINTASAN[i + 1];
+  if (berikut) baris.push(`Berikutnya: ${STATUS[berikut].labelPelanggan}.`);
+  return baris;
+}
+
 /** Pesan bukti penerimaan unit (dari layar berhasil penerimaan). */
 export function pesanTandaTerima(d: DataPesan): string {
   return [
     `Halo ${sapaan(d.nama)}, unit ${d.perangkat} sudah kami terima dengan nomor tiket ${d.nomorTiket}.`,
+    [barisUnit(d), ...ringkasanProses("diterima")].join("\n"),
     `Pantau progres servis di: ${d.link}`,
     "Simpan tanda terima untuk pengambilan unit.",
     PENUTUP,
@@ -52,6 +75,7 @@ export function pesanTandaTerima(d: DataPesan): string {
 export function pesanStatus(d: DataPesan, status: string): string {
   const label = adalahStatus(status) ? STATUS[status].labelPelanggan : status;
   const baris = [`Halo ${sapaan(d.nama)}, servis ${d.nomorTiket} (${d.perangkat}) kini berstatus ${label}.`];
+  baris.push([barisUnit(d), ...ringkasanProses(status)].join("\n"));
   if (status === "siap_diambil") baris.push("Unit sudah bisa diambil. Bawa tanda terima dan sebutkan PIN pengambilan saat datang.");
   if (status === "dikembalikan" || status === "selesai") baris.push("Terima kasih telah mempercayakan servis kepada kami.");
   baris.push(`Cek progres: ${d.link}`, PENUTUP);
@@ -64,10 +88,12 @@ export function pesanEstimasi(
   e: { total: number; rincian: { uraian: string; biaya: number }[]; selesai: string | null; diagnosis: string | null },
 ): string {
   const baris = [`Halo ${sapaan(d.nama)}, hasil pemeriksaan ${d.perangkat} (${d.nomorTiket}) sudah keluar.`];
+  baris.push([barisUnit(d), ...ringkasanProses("didiagnosis")].join("\n"));
   if (e.diagnosis?.trim()) baris.push(`Hasil pemeriksaan: ${e.diagnosis.trim()}`);
   const rincian = e.rincian.map((r) => `- ${r.uraian}: ${formatRupiah(r.biaya)}`);
   baris.push([`Estimasi biaya: ${formatRupiah(e.total)}`, ...rincian].join("\n"));
   if (e.selesai) baris.push(`Perkiraan selesai: ${formatTanggal(e.selesai)}`);
+  baris.push("Setelah Anda setuju, unit masuk tahap Dikerjakan.");
   baris.push("Mohon balas SETUJU untuk melanjutkan perbaikan, atau TIDAK jika unit ingin diambil tanpa perbaikan.", `Detail: ${d.link}`, PENUTUP);
   return baris.join("\n\n");
 }

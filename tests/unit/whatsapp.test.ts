@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { labelHasil, labelJenis, linkWa, pesanEstimasi, pesanStatus, pesanTandaTerima, perluTindakLanjut } from "@/lib/whatsapp";
+import { labelHasil, labelJenis, linkWa, pesanEstimasi, pesanStatus, pesanTandaTerima, perluTindakLanjut, ringkasanProses } from "@/lib/whatsapp";
 
 const D = { nama: "Budi Santoso", nomorTiket: "HD-2026-0012", perangkat: "Lenovo IdeaPad Slim 3", link: "https://hd.contoh/status/k7p29xq4m3nd8tfa" };
 
@@ -35,6 +35,35 @@ describe("template pesan", () => {
     expect(p).toContain("Estimasi biaya: Rp 595.000\n- Jasa perbaikan: Rp 350.000\n- IC charging: Rp 245.000");
     expect(p).toContain("Perkiraan selesai: 17 Okt 2026");
     expect(p).toContain("balas SETUJU");
+  });
+});
+
+describe("informasi unit, progres, dan kelanjutan proses", () => {
+  const U = { ...D, unit: "Laptop · S/N ABC123" };
+
+  it("pesan status memuat unit, progres, dan tahap berikutnya", () => {
+    const p = pesanStatus(U, "dikerjakan");
+    expect(p).toContain("Unit: Lenovo IdeaPad Slim 3 (Laptop · S/N ABC123)");
+    expect(p).toContain("Progres: tahap 3 dari 6 (Dikerjakan).");
+    expect(p).toContain("Berikutnya: Sedang Diuji.");
+  });
+
+  it("tanda terima dan estimasi juga memuat progres dan kelanjutan", () => {
+    expect(pesanTandaTerima(U)).toContain("Progres: tahap 1 dari 6 (Diterima).");
+    expect(pesanTandaTerima(U)).toContain("Berikutnya: Pemeriksaan.");
+    const e = pesanEstimasi(U, { total: 100000, rincian: [], selesai: null, diagnosis: null });
+    expect(e).toContain("Progres: tahap 2 dari 6 (Pemeriksaan).");
+    expect(e).toContain("Setelah Anda setuju, unit masuk tahap Dikerjakan.");
+  });
+
+  it("unit tanpa rincian tetap tampil, dan status akhir tanpa tahap berikutnya", () => {
+    expect(pesanStatus(D, "pengujian")).toContain("Unit: Lenovo IdeaPad Slim 3");
+    expect(ringkasanProses("dikembalikan")).toEqual(["Progres: Dikembalikan."]);
+    expect(ringkasanProses("menunggu_part")[0]).toContain("tahap 3 dari 6");
+  });
+
+  it("PIN tidak pernah ikut di pesan", () => {
+    for (const st of ["siap_diambil", "selesai", "diterima"]) expect(pesanStatus(U, st)).not.toMatch(/PIN\D{0,20}\d{4}/);
   });
 });
 
