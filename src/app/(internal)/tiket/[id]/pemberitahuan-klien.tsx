@@ -207,7 +207,8 @@ export function PanelPemberitahuan({
               {pesan}
             </p>
           </div>
-          {!gagal && <TombolKirimWa tiketId={tiketId} jenis={jenis} nomorWa={nomorWa} pesan={pesan} />}
+          {/* Hierarki aksi: Perbarui Status (lanjut ke tahap berikutnya) adalah tombol utama halaman; kirim WhatsApp pendukung. */}
+          {!gagal && <TombolKirimWa tiketId={tiketId} jenis={jenis} nomorWa={nomorWa} pesan={pesan} varian="sekunder" />}
         </>
       )}
 

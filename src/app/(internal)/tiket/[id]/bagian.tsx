@@ -62,6 +62,7 @@ export function HeaderTiket({ t, sekarang, wa }: { t: DetailTiket; sekarang: Dat
   const besok = jatuhTempoBesok(t, sekarang);
   const tertutup = !isAktif(t.status);
   const p = t.perangkat;
+  const berikutnya = kondisiTiket({ status: t.status, keputusan: t.keputusan, estimasi_biaya: t.estimasi_biaya === null ? null : Number(t.estimasi_biaya), spare_part: t.spare_part }).berikutnya;
 
   return (
     <Card className="flex flex-col gap-4 p-4 md:p-6">
@@ -107,15 +108,22 @@ export function HeaderTiket({ t, sekarang, wa }: { t: DetailTiket; sekarang: Dat
           </div>
         </div>
         {!tertutup && (
-          <PerbaruiStatus
-            tiketId={t.tiket_id}
-            nomorTiket={t.nomor_tiket}
-            status={t.status}
-            keputusan={t.keputusan}
-            biaya={Number(t.biaya)}
-            estimasi_biaya={t.estimasi_biaya === null ? null : Number(t.estimasi_biaya)}
-            wa={wa}
-          />
+          <div className="flex flex-col items-end gap-1">
+            <PerbaruiStatus
+              tiketId={t.tiket_id}
+              nomorTiket={t.nomor_tiket}
+              status={t.status}
+              keputusan={t.keputusan}
+              biaya={Number(t.biaya)}
+              estimasi_biaya={t.estimasi_biaya === null ? null : Number(t.estimasi_biaya)}
+              wa={wa}
+            />
+            {berikutnya && (
+              <span className="hidden text-xs text-muted md:block">
+                Berikutnya: <strong className="text-ink">{berikutnya}</strong>
+              </span>
+            )}
+          </div>
         )}
       </div>
 
