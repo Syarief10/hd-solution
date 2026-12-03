@@ -18,7 +18,7 @@ import { urutkanPrioritas } from "@/lib/tiket/prioritas";
 import { STATUS, STATUS_AKHIR, tampilanStatus } from "@/lib/tiket/status";
 import { ambilTransaksi } from "@/lib/transaksi";
 
-export const metadata: Metadata = { title: "Dasbor | HD Solution Computer" };
+export const metadata: Metadata = { title: "Dashboard | HD Solution Computer" };
 
 const BARIS_PRIORITAS = 6;
 const tgl = (w: string) => formatTanggal(w.length === 10 ? `${w}T12:00:00+07:00` : w);
@@ -318,7 +318,7 @@ export default function Page() {
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-4 px-4 py-5 md:gap-5 md:px-8 md:py-7">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-[22px] font-bold tracking-tight text-ink md:text-[26px]">Dasbor</h1>
+          <h1 className="text-[22px] font-bold tracking-tight text-ink md:text-[26px]">Dashboard</h1>
           <p className="text-[13px] text-muted">
             <Suspense fallback="Ringkasan operasional servis">
               <Subjudul />
@@ -336,7 +336,7 @@ export default function Page() {
           </span>
         </div>
       </div>
-      <Suspense fallback={<SkeletonTable baris={6} label="Memuat dasbor…" />}>
+      <Suspense fallback={<SkeletonTable baris={6} label="Memuat dashboard…" />}>
         <IsiDasbor />
       </Suspense>
     </div>

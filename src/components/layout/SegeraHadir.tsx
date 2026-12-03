@@ -13,7 +13,7 @@ export function SegeraHadir({ judul, keterangan, ikon }: { judul: string; ketera
           keterangan={keterangan}
           aksi={
             <ButtonLink href="/dashboard" varian="sekunder">
-              Kembali ke Dasbor
+              Kembali ke Dashboard
             </ButtonLink>
           }
         />
