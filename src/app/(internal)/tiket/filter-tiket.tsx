@@ -43,7 +43,14 @@ export function FilterTiket({ awal }: { awal: FilterDaftar }) {
             type="search"
             name="q"
             value={f.q}
-            onChange={(e) => setF({ ...f, q: e.target.value })}
+            onChange={(e) => {
+              const q = e.target.value;
+              // Tombol X bawaan kolom pencarian mengosongkan isian tanpa jenis ketikan (inputType kosong):
+              // langsung terapkan supaya daftar kembali ke awal tanpa menekan Enter.
+              const dariTombolX = q === "" && f.q !== "" && !(e.nativeEvent as InputEvent).inputType;
+              if (dariTombolX) terapkan({ q });
+              else setF({ ...f, q });
+            }}
             placeholder="No. tiket, nama pelanggan, atau nomor seri"
             className={`${KELAS_INPUT} pl-9`}
           />
