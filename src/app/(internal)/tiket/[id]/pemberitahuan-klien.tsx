@@ -3,7 +3,8 @@
 // Pemberitahuan WhatsApp (Iterasi 2, K6, mockup 04/04i/04j). Pesan dikirim lewat wa.me yang dibuka
 // pemilik; setiap kiriman dicatat "menunggu", lalu pemilik menjawab "Sudah terkirim?".
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 
 import { catatPemberitahuan, catatTindakLanjut, tandaiPemberitahuan } from "./actions";
 import { KELAS_INPUT, KELAS_LABEL, PesanGagal, useAksi } from "./aksi-klien";
@@ -14,9 +15,44 @@ import { LABEL_TINDAK_LANJUT, labelHasil, labelJenis, linkWa, perluTindakLanjut,
 const KELAS_TOMBOL_WA =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2";
 
+/** Dialog modal sederhana (di-portal ke body supaya tetap tampil walau induknya dialog yang sudah tertutup). */
+function Modal({ buka, onTutup, judulId, children }: { buka: boolean; onTutup: () => void; judulId: string; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  // Portal hanya setelah hidrasi: server tidak punya `document`.
+  const siap = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  useEffect(() => {
+    const d = ref.current;
+    if (!d) return;
+    if (buka && !d.open) d.showModal();
+    if (!buka && d.open) d.close();
+  }, [buka]);
+  if (!siap) return null;
+  return createPortal(
+    <dialog
+      ref={ref}
+      aria-labelledby={judulId}
+      onClose={onTutup}
+      onClick={(e) => {
+        if (e.target === ref.current) onTutup();
+      }}
+      className="m-auto w-[min(520px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] overflow-hidden rounded-card border border-border bg-surface p-0 text-ink shadow-[0_24px_48px_rgba(15,23,42,0.25)] backdrop:bg-slate-900/50"
+    >
+      {buka ? children : null}
+    </dialog>,
+    document.body,
+  );
+}
+
 /**
- * Tombol yang membuka WhatsApp (link biasa, jadi tidak diblokir browser) dan sekaligus mencatat
- * pemberitahuan berhasil dibuka dengan hasil "menunggu".
+ * Tombol kirim WhatsApp dengan dua pop-up konfirmasi:
+ * - awal: "Kirim ke {nomor}?" dengan pratinjau pesan, sebelum WhatsApp dibuka;
+ * - akhir: "Sudah terkirim?" setelah WhatsApp dibuka (Ya → terkirim, Belum → gagal + tindak lanjut).
+ * Tautan WhatsApp tetap link biasa yang diklik pengguna, jadi tidak diblokir browser.
+ * Pengiriman dicatat dengan hasil "menunggu" saat WhatsApp dibuka.
  */
 export function TombolKirimWa({
   tiketId,
@@ -26,6 +62,7 @@ export function TombolKirimWa({
   label = "Kirim WhatsApp",
   varian = "utama",
   setelah,
+  lewatiKonfirmasiAwal = false,
   className,
 }: {
   tiketId: string;
@@ -35,35 +72,120 @@ export function TombolKirimWa({
   label?: string;
   varian?: "utama" | "sekunder";
   setelah?: () => void;
+  /** Pratinjau pesan sudah tampil di layar pemanggil (contoh langkah Kirim Pemberitahuan), jadi pop-up awal dilewati. */
+  lewatiKonfirmasiAwal?: boolean;
   className?: string;
 }) {
   const router = useRouter();
   const [galat, setGalat] = useState<string | null>(null);
+  const [awal, setAwal] = useState(false);
+  const [akhir, setAkhir] = useState<{ id: string | null } | null>(null);
+  const { jalankan, memproses, galat: galatKonfirmasi } = useAksi();
   const href = linkWa(nomorWa, pesan);
   if (!href) return <p className="text-[13px] text-red-700">Nomor WhatsApp pelanggan tidak valid.</p>;
 
+  const kelas = cx(KELAS_TOMBOL_WA, varian === "utama" ? "bg-teal text-white hover:opacity-90" : "border border-slate-300 bg-surface text-teal hover:bg-slate-50");
+
+  function dibuka() {
+    setGalat(null);
+    setAwal(false);
+    catatPemberitahuan(tiketId, jenis)
+      .then((h) => {
+        if (!h.ok) setGalat(`WhatsApp terbuka, tetapi pengiriman belum tercatat: ${h.pesan}`);
+        setAkhir({ id: h.ok ? (h.id ?? null) : null });
+        setelah?.();
+        router.refresh();
+      })
+      .catch(() => setGalat("WhatsApp terbuka, tetapi pengiriman belum tercatat. Periksa koneksi."));
+  }
+
   return (
     <div className={cx("flex flex-col gap-1.5", className)}>
-      <a
-        href={href}
-        target="_blank"
-        rel="noopener noreferrer"
-        onClick={() => {
-          setGalat(null);
-          catatPemberitahuan(tiketId, jenis)
-            .then((h) => {
-              if (!h.ok) setGalat(`WhatsApp terbuka, tetapi pengiriman belum tercatat: ${h.pesan}`);
-              setelah?.();
-              router.refresh();
-            })
-            .catch(() => setGalat("WhatsApp terbuka, tetapi pengiriman belum tercatat. Periksa koneksi."));
-        }}
-        className={cx(KELAS_TOMBOL_WA, varian === "utama" ? "bg-teal text-white hover:opacity-90" : "border border-slate-300 bg-surface text-teal hover:bg-slate-50")}
-      >
-        <Ikon nama="chat" />
-        {label}
-      </a>
+      {lewatiKonfirmasiAwal ? (
+        <a href={href} target="_blank" rel="noopener noreferrer" onClick={dibuka} className={kelas}>
+          <Ikon nama="chat" />
+          {label}
+        </a>
+      ) : (
+        <button type="button" onClick={() => setAwal(true)} className={kelas}>
+          <Ikon nama="chat" />
+          {label}
+        </button>
+      )}
       <PesanGagal id={`galat-wa-${jenis}`} pesan={galat} />
+
+      <Modal buka={awal} onTutup={() => setAwal(false)} judulId={`awal-wa-${jenis}`}>
+        <div className="flex max-h-[calc(100dvh-2rem)] flex-col">
+          <header className="border-b border-border px-5 py-4">
+            <h2 id={`awal-wa-${jenis}`} className="text-lg font-bold">
+              Kirim pemberitahuan?
+            </h2>
+            <p className="mt-1 text-[13px] text-muted">
+              Pesan {labelJenis(jenis).toLowerCase()} akan dikirim ke <span className="tabular-nums">{formatNomorWa(nomorWa)}</span> lewat WhatsApp.
+            </p>
+          </header>
+          <div className="overflow-y-auto px-5 py-4">
+            <div className="rounded-lg bg-[#ECE5DD] p-3">
+              <p aria-label="Pratinjau pesan" className="rounded-md bg-surface p-3 text-[13px] leading-relaxed break-words whitespace-pre-line shadow-sm">
+                {pesan}
+              </p>
+            </div>
+            <p className="mt-2 text-xs text-muted">WhatsApp terbuka di tab baru dengan pesan ini. Kirim pesannya di sana, lalu kembali ke sini untuk konfirmasi.</p>
+          </div>
+          <footer className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end">
+            <Button varian="sekunder" onClick={() => setAwal(false)}>
+              Batal
+            </Button>
+            <a href={href} target="_blank" rel="noopener noreferrer" onClick={dibuka} className={cx(KELAS_TOMBOL_WA, "bg-teal text-white hover:opacity-90")}>
+              <Ikon nama="chat" />
+              Buka WhatsApp
+            </a>
+          </footer>
+        </div>
+      </Modal>
+
+      <Modal buka={akhir !== null} onTutup={() => setAkhir(null)} judulId={`akhir-wa-${jenis}`}>
+        <div className="flex flex-col">
+          <header className="border-b border-border px-5 py-4">
+            <h2 id={`akhir-wa-${jenis}`} className="text-lg font-bold">
+              Sudah terkirim?
+            </h2>
+            <p className="mt-1 text-[13px] text-muted">
+              {labelJenis(jenis)} untuk <span className="tabular-nums">{formatNomorWa(nomorWa)}</span>. WhatsApp tidak memberi tahu status pengiriman, jadi tandai sendiri.
+            </p>
+          </header>
+          <div className="px-5 py-4">
+            {akhir?.id ? (
+              <PesanGagal id={`galat-akhir-${jenis}`} pesan={galatKonfirmasi} />
+            ) : (
+              <p className="text-[13px] text-amber-900">Pengiriman belum tercatat, jadi belum bisa dikonfirmasi di sini. Tandai lewat panel Pemberitahuan.</p>
+            )}
+          </div>
+          <footer className="flex flex-col-reverse gap-2 border-t border-border px-5 py-4 sm:flex-row sm:justify-end">
+            <Button varian="sekunder" onClick={() => setAkhir(null)}>
+              Nanti
+            </Button>
+            {akhir?.id && (
+              <>
+                <Button
+                  varian="sekunder"
+                  disabled={memproses}
+                  onClick={() => jalankan(() => tandaiPemberitahuan(tiketId, akhir.id!, false), () => setAkhir(null))}
+                >
+                  Belum terkirim
+                </Button>
+                <Button
+                  ikon="check"
+                  disabled={memproses}
+                  onClick={() => jalankan(() => tandaiPemberitahuan(tiketId, akhir.id!, true), () => setAkhir(null))}
+                >
+                  Ya, terkirim
+                </Button>
+              </>
+            )}
+          </footer>
+        </div>
+      </Modal>
     </div>
   );
 }

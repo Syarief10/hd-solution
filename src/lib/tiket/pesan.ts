@@ -29,6 +29,7 @@ export function susunPesanTiket(t: DetailTiket, alamat: string): PesanTiket {
     nama: p?.pelanggan?.nama ?? "Pelanggan",
     nomorTiket: t.nomor_tiket,
     perangkat: p?.merk_tipe ?? "perangkat Anda",
+    unit: [p?.kategori, p?.serial_number ? `S/N ${p.serial_number}` : null].filter(Boolean).join(" · ") || undefined,
     link: `${alamat}${pathStatus(t.tracking_token)}`,
   };
   const estimasi = pesanEstimasiTiket(t, data);

@@ -144,7 +144,7 @@ export function PerbaruiStatus(props: Props) {
               <Button varian="sekunder" onClick={() => dialog.current?.close()}>
                 Lewati
               </Button>
-              <TombolKirimWa tiketId={tiketId} jenis={langkahKirim} nomorWa={wa.nomorWa} pesan={pesanStatus(wa.data, langkahKirim)} setelah={() => dialog.current?.close()} />
+              <TombolKirimWa tiketId={tiketId} jenis={langkahKirim} nomorWa={wa.nomorWa} pesan={pesanStatus(wa.data, langkahKirim)} lewatiKonfirmasiAwal setelah={() => dialog.current?.close()} />
             </footer>
           </div>
         ) : (

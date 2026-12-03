@@ -18,10 +18,15 @@ async function masuk(page: Page, tujuan: string) {
   await expect(page).toHaveURL(new RegExp(tujuan.replace(/[?]/g, "\\?") + "$"));
 }
 
-/** Klik tautan WhatsApp, pastikan tujuannya wa.me berisi pesan, lalu tutup tab barunya. */
+/**
+ * Klik tombol kirim WhatsApp, konfirmasi di pop-up awal ("Kirim pemberitahuan?"), pastikan tujuannya wa.me
+ * berisi pesan, lalu tutup tab barunya. Pop-up akhir "Sudah terkirim?" muncul setelahnya.
+ */
 async function bukaWhatsApp(page: Page, nama: string | RegExp, berisi: string) {
+  await page.getByRole("button", { name: nama }).first().click();
+  const konfirmasi = page.getByRole("dialog", { name: "Kirim pemberitahuan?" });
   const tab = page.context().waitForEvent("page");
-  await page.getByRole("link", { name: nama }).first().click();
+  await konfirmasi.getByRole("link", { name: "Buka WhatsApp" }).click();
   const wa = await tab;
   expect(wa.url()).toMatch(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//);
   expect(decodeURIComponent(wa.url())).toContain(berisi);
@@ -87,10 +92,12 @@ test.describe("@tulis alur Iterasi 2", () => {
       const tab = page.context().waitForEvent("page");
       await dialog.getByRole("link", { name: "Kirim WhatsApp" }).click();
       await (await tab).close();
+      // Pop-up akhir: konfirmasi terkirim.
+      await page.getByRole("dialog", { name: "Sudah terkirim?" }).getByRole("button", { name: "Ya, terkirim" }).click();
     } else {
       await dialog.getByRole("button", { name: "Lewati" }).click();
     }
-    await expect(dialog).toBeHidden();
+    await expect(page.getByRole("dialog")).toBeHidden();
   }
 
   test("foto → kirim bukti → estimasi via WA → komponen → status ke pelanggan → tutup → garansi berjalan", async ({ page }) => {
@@ -112,6 +119,7 @@ test.describe("@tulis alur Iterasi 2", () => {
 
     // 2. Kirim Bukti via WhatsApp, lalu konfirmasi terkirim di detail tiket.
     await bukaWhatsApp(page, "Kirim Bukti via WhatsApp", "sudah kami terima");
+    await page.getByRole("dialog", { name: "Sudah terkirim?" }).getByRole("button", { name: "Nanti" }).click();
     await page.getByRole("link", { name: "Lihat Detail Tiket" }).click();
     await expect(page.getByRole("list", { name: "Foto kondisi perangkat" }).getByRole("img")).toHaveCount(1);
     await expect(page.getByText("Sudah terkirim?")).toBeVisible();
@@ -125,7 +133,7 @@ test.describe("@tulis alur Iterasi 2", () => {
     await page.getByLabel("Total estimasi biaya").fill("300000");
     await page.getByRole("button", { name: "Simpan Estimasi" }).click();
     await bukaWhatsApp(page, "Kirim Estimasi via WhatsApp", "Estimasi biaya: Rp 300.000");
-    await page.getByRole("button", { name: "Belum" }).click();
+    await page.getByRole("dialog", { name: "Sudah terkirim?" }).getByRole("button", { name: "Belum terkirim" }).click();
     await expect(page.getByText(/Gagal terkirim/)).toBeVisible();
     await page.getByLabel("Catat tindak lanjut").selectOption("telepon");
     await page.getByRole("button", { name: "Simpan Tindak Lanjut" }).click();
@@ -164,7 +172,6 @@ test.describe("@tulis alur Iterasi 2", () => {
       },
       true,
     );
-    await page.getByRole("button", { name: "Ya, terkirim" }).click();
     await page.locator('a[href$="?tab=transaksi"]').click();
     await page.getByLabel("Metode pembayaran").selectOption("tunai");
     page.once("dialog", (d) => void d.accept());
