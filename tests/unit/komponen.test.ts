@@ -56,8 +56,7 @@ describe("skemaKomponen dan validasiKomponen", () => {
     perkiraanTiba: "2026-10-20",
     ...ubah,
   });
-  const HARI_INI = "2026-10-21";
-  const cek = (i: IsianKomponen) => validasiKomponen(skemaKomponen.parse(i), HARI_INI);
+  const cek = (i: IsianKomponen) => validasiKomponen(skemaKomponen.parse(i));
 
   it("isian kosong bawaan: dipesan, garansi 90 hari", () => {
     expect(isianKomponenKosong()).toMatchObject({ pengadaan: "dipesan", lamaGaransi: 90 });
@@ -71,8 +70,11 @@ describe("skemaKomponen dan validasiKomponen", () => {
     expect(cek(isian({ perkiraanTiba: "2026-10-30" }))).toEqual([]);
   });
 
-  it("menolak tanggal yang belum terjadi dan urutan tanggal yang salah", () => {
-    expect(cek(isian({ tanggalPesan: "2026-10-22" }))).toContain("Tanggal dipesan tidak boleh setelah hari ini.");
+  it("menerima tanggal tiba dan pasang di masa depan (H+1)", () => {
+    expect(cek(isian({ pengadaan: "tiba", tanggalPesan: "2026-10-21", perkiraanTiba: "", tanggalTiba: "2026-10-22", tanggalPasang: "2026-10-22" }))).toEqual([]);
+  });
+
+  it("menolak urutan tanggal yang salah", () => {
     expect(cek(isian({ pengadaan: "tiba", tanggalTiba: "2026-10-14" }))).toContain("Tanggal tiba tidak boleh sebelum tanggal dipesan.");
     expect(cek(isian({ pengadaan: "tiba", tanggalTiba: "2026-10-20", tanggalPasang: "2026-10-19" }))).toContain("Tanggal dipasang tidak boleh sebelum tanggal tiba.");
   });

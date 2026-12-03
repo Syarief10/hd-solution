@@ -94,14 +94,11 @@ export function isianKomponenKosong(): IsianKomponen {
 }
 
 /**
- * Kesalahan isian komponen selain bentuk data: urutan tanggal dan tanggal yang belum terjadi.
- * `hariIni` dalam `YYYY-MM-DD` (WIB). Perkiraan tiba boleh di masa depan.
+ * Kesalahan isian komponen selain bentuk data: urutan tanggal dan kecocokan dengan status pengadaan.
+ * Tanggal boleh di masa depan (pemilik bisa mencatat jadwal tiba atau pasang lebih dulu).
  */
-export function validasiKomponen(d: DataKomponen, hariIni: string): string[] {
+export function validasiKomponen(d: DataKomponen): string[] {
   const k: string[] = [];
-  if (d.tanggalPesan && d.tanggalPesan > hariIni) k.push("Tanggal dipesan tidak boleh setelah hari ini.");
-  if (d.tanggalTiba && d.tanggalTiba > hariIni) k.push("Tanggal tiba tidak boleh setelah hari ini.");
-  if (d.tanggalPasang && d.tanggalPasang > hariIni) k.push("Tanggal dipasang tidak boleh setelah hari ini.");
   if (d.tanggalPesan && d.tanggalTiba && d.tanggalTiba < d.tanggalPesan) k.push("Tanggal tiba tidak boleh sebelum tanggal dipesan.");
   if (d.tanggalPesan && d.perkiraanTiba && d.perkiraanTiba < d.tanggalPesan) k.push("Perkiraan tiba tidak boleh sebelum tanggal dipesan.");
   if (d.tanggalTiba && d.tanggalPasang && d.tanggalPasang < d.tanggalTiba) k.push("Tanggal dipasang tidak boleh sebelum tanggal tiba.");

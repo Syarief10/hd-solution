@@ -2,6 +2,7 @@
 import type { ReactNode } from "react";
 
 import {
+  EditorEstimasi,
   FormCatatan,
   FormDiagnosis,
   FormEstimasi,
@@ -417,10 +418,16 @@ export function TabEstimasi({ t, wa }: { t: DetailTiket; wa: { nomorWa: string; 
           </p>
         )}
 
-        {bisaUbah && <FormRincian tiketId={t.tiket_id} />}
-
         {bisaUbah ? (
-          <FormEstimasi tiketId={t.tiket_id} biaya={t.estimasi_biaya} selesai={t.estimasi_selesai} adaRincian={rincian.length > 0} />
+          <EditorEstimasi>
+            <FormRincian tiketId={t.tiket_id} />
+            <FormEstimasi
+              tiketId={t.tiket_id}
+              biaya={t.estimasi_biaya}
+              selesai={t.estimasi_selesai}
+              totalRincian={rincian.length > 0 ? rincian.reduce((jumlah, r) => jumlah + Number(r.biaya), 0) : null}
+            />
+          </EditorEstimasi>
         ) : (
           <dl className={KELAS_DL}>
             <Baris label="Perkiraan selesai">{t.estimasi_selesai ? formatTanggal(t.estimasi_selesai) : "Belum diisi"}</Baris>
