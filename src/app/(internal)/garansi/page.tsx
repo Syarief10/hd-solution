@@ -5,11 +5,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { Badge, ButtonLink, Card, cx, EmptyState, Ikon, SkeletonTable, type NadaLencana } from "@/components/ui";
+import { Badge, ButtonLink, Card, cx, EmptyState, SkeletonTable, type NadaLencana } from "@/components/ui";
 import { formatTanggal } from "@/lib/format";
 import { bacaFilter, cocokCari, FILTER_GARANSI, jumlahPerFilter, labelLama, saringGaransi, sisaMasa, type BarisGaransi, type FilterGaransi } from "@/lib/garansi";
 import { createClient } from "@/lib/supabase/server";
 import type { NamaIkon } from "@/components/ui";
+
+import { CariGaransi } from "./cari-garansi";
 
 export const metadata: Metadata = { title: "Garansi Komponen | HD Solution Computer" };
 
@@ -98,21 +100,7 @@ async function IsiGaransi({ searchParams }: Props) {
             })}
           </div>
         </nav>
-        <form action="/garansi" method="get" role="search" className="relative w-full md:max-w-[380px]">
-          {filter !== "semua" && <input type="hidden" name="status" value={filter} />}
-          <label htmlFor="cari-garansi" className="sr-only">
-            Cari garansi
-          </label>
-          <Ikon nama="search" className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted" />
-          <input
-            id="cari-garansi"
-            name="q"
-            type="search"
-            defaultValue={q}
-            placeholder="Cari komponen, pelanggan, atau no. tiket"
-            className="block min-h-11 w-full rounded-lg border border-slate-300 bg-surface pr-3 pl-9 text-sm text-ink placeholder:text-slate-500 focus:border-primary focus:ring-2 focus:ring-primary/25 focus:outline-none md:min-h-[42px]"
-          />
-        </form>
+        <CariGaransi key={`${filter}|${q}`} awal={q} status={filter} />
       </Card>
 
       {semua.length === 0 ? (
