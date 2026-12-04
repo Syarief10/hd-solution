@@ -243,7 +243,7 @@ export async function simpanKomponen(tiketId: string, komponenId: string | null,
   if (komponenId !== null && !POLA_UUID.test(komponenId)) return { ok: false, pesan: "Komponen tidak ditemukan." };
   const isi = skemaKomponen.safeParse(isian);
   if (!isi.success) return { ok: false, pesan: isi.error.issues[0].message };
-  const kesalahan = validasiKomponen(isi.data, tanggalJakarta(new Date()));
+  const kesalahan = validasiKomponen(isi.data);
   if (kesalahan.length) return { ok: false, pesan: kesalahan[0] };
 
   const s = await siapkan(tiketId);

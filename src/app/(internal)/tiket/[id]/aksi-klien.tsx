@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState, useTransition, type FormEvent } from "react";
+import { createContext, useContext, useState, useTransition, type FormEvent, type ReactNode } from "react";
 
 import {
   bukaUlangKeputusan,
@@ -196,53 +196,89 @@ export function FormCatatan({ tiketId }: { tiketId: string }) {
 // Estimasi & Persetujuan
 // ---------------------------------------------------------------------------
 
+type DrafRincian = { jenis: JenisRincian; uraian: string; nominal: string };
+const DRAF_KOSONG: DrafRincian = { jenis: "jasa", uraian: "", nominal: "" };
+const KonteksDraf = createContext<{ draf: DrafRincian; ubahDraf: (u: Partial<DrafRincian>) => void; bersihkanDraf: () => void } | null>(null);
+
+/** Membungkus form rincian dan form estimasi supaya total estimasi mengikuti rincian yang sedang diisi. */
+export function EditorEstimasi({ children }: { children: ReactNode }) {
+  const [draf, setDraf] = useState<DrafRincian>(DRAF_KOSONG);
+  return (
+    <KonteksDraf.Provider value={{ draf, ubahDraf: (u) => setDraf((d) => ({ ...d, ...u })), bersihkanDraf: () => setDraf(DRAF_KOSONG) }}>{children}</KonteksDraf.Provider>
+  );
+}
+
+function useDraf() {
+  const k = useContext(KonteksDraf);
+  if (!k) throw new Error("Form rincian dan estimasi harus berada di dalam EditorEstimasi.");
+  return k;
+}
+
 export function FormEstimasi({
   tiketId,
   biaya,
   selesai,
-  adaRincian,
+  totalRincian,
 }: {
   tiketId: string;
   biaya: number | null;
   selesai: string | null;
-  /** Jika ada rincian, total dihitung database dan tidak diisi langsung. */
-  adaRincian: boolean;
+  /** Jumlah rincian yang sudah tersimpan. Jika ada rincian, total mengikuti rincian dan dihitung database. */
+  totalRincian: number | null;
 }) {
+  const { draf, bersihkanDraf } = useDraf();
   const [nominal, setNominal] = useState(formatIsian(biaya));
   const [tanggal, setTanggal] = useState(selesai ?? "");
   const { jalankan, memproses, galat } = useAksi();
 
+  const adaRincian = totalRincian !== null;
+  const biayaDraf = angka(draf.nominal);
+  const adaDraf = !Number.isNaN(biayaDraf) && biayaDraf > 0;
+  const otomatis = adaRincian || adaDraf;
+  const jumlah = (totalRincian ?? 0) + (adaDraf ? biayaDraf : 0);
+
   function kirim(e: FormEvent) {
     e.preventDefault();
     const total = angka(nominal);
-    jalankan(() => simpanEstimasi(tiketId, { biaya: adaRincian || Number.isNaN(total) ? null : total, selesai: tanggal }));
+    jalankan(async () => {
+      // Rincian yang sudah diisi tetapi belum ditambahkan ikut tersimpan.
+      if (adaDraf) {
+        const h = await tambahRincian(tiketId, { jenis: draf.jenis, uraian: draf.uraian, biaya: biayaDraf });
+        if (!h.ok) return h;
+        bersihkanDraf();
+      }
+      return simpanEstimasi(tiketId, { biaya: otomatis || Number.isNaN(total) ? null : total, selesai: tanggal });
+    });
   }
 
   return (
     <form onSubmit={kirim} className="flex flex-col gap-3.5">
       <div className="grid gap-3.5 sm:grid-cols-2">
-        {!adaRincian && (
-          <div>
-            <label htmlFor="estimasi-biaya" className={KELAS_LABEL}>
-              Total estimasi biaya
-            </label>
-            <div className="relative">
-              <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted">Rp</span>
-              <input
-                id="estimasi-biaya"
-                inputMode="numeric"
-                value={nominal}
-                onChange={(e) => setNominal(formatIsian(angka(e.target.value)))}
-                aria-describedby="petunjuk-total"
-                placeholder="595.000"
-                className={cx(KELAS_INPUT, "pl-9 tabular-nums")}
-              />
-            </div>
-            <p id="petunjuk-total" className="mt-1.5 text-xs text-muted">
-              Atau tambahkan rincian di atas; total akan dihitung otomatis.
-            </p>
+        <div>
+          <label htmlFor="estimasi-biaya" className={KELAS_LABEL}>
+            Total estimasi biaya
+          </label>
+          <div className="relative">
+            <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted">Rp</span>
+            <input
+              id="estimasi-biaya"
+              inputMode="numeric"
+              value={otomatis ? formatIsian(jumlah) : nominal}
+              readOnly={otomatis}
+              onChange={(e) => setNominal(formatIsian(angka(e.target.value)))}
+              aria-describedby="petunjuk-total"
+              placeholder="595.000"
+              className={cx(KELAS_INPUT, "pl-9 tabular-nums", otomatis && "bg-slate-50 font-semibold")}
+            />
           </div>
-        )}
+          <p id="petunjuk-total" className="mt-1.5 text-xs text-muted">
+            {adaDraf
+              ? "Dihitung otomatis dari rincian, termasuk yang sedang diisi. Simpan Estimasi akan menambahkannya."
+              : adaRincian
+                ? "Dihitung otomatis dari rincian di atas."
+                : "Isi langsung, atau tambahkan rincian di atas; total akan dihitung otomatis."}
+          </p>
+        </div>
         <div>
           <label htmlFor="estimasi-selesai" className={KELAS_LABEL}>
             Perkiraan selesai
@@ -259,20 +295,16 @@ export function FormEstimasi({
 }
 
 export function FormRincian({ tiketId }: { tiketId: string }) {
-  const [jenis, setJenis] = useState<JenisRincian>("jasa");
-  const [uraian, setUraian] = useState("");
-  const [nominal, setNominal] = useState("");
+  const { draf, ubahDraf, bersihkanDraf } = useDraf();
+  const { jenis, uraian, nominal } = draf;
+  const setJenis = (jenis: JenisRincian) => ubahDraf({ jenis });
+  const setUraian = (uraian: string) => ubahDraf({ uraian });
+  const setNominal = (nominal: string) => ubahDraf({ nominal });
   const { jalankan, memproses, galat } = useAksi();
 
   function kirim(e: FormEvent) {
     e.preventDefault();
-    jalankan(
-      () => tambahRincian(tiketId, { jenis, uraian, biaya: angka(nominal) }),
-      () => {
-        setUraian("");
-        setNominal("");
-      },
-    );
+    jalankan(() => tambahRincian(tiketId, { jenis, uraian, biaya: angka(nominal) }), bersihkanDraf);
   }
 
   return (
