@@ -2,7 +2,7 @@
 
 // Foto kondisi perangkat (Iterasi 2, K9): unggah dari Form Penerimaan dan kelola di Detail Tiket.
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 
 import { catatFoto, hapusFoto } from "./actions";
 import { PesanGagal } from "./aksi-klien";
@@ -25,6 +25,9 @@ export async function unggahDanCatat(tiketId: string, foto: Blob): Promise<{ ok:
   }
 }
 
+const gayaTombol =
+  "inline-flex min-h-11 cursor-pointer items-center gap-2 self-start rounded-lg border border-slate-300 bg-surface px-3.5 text-sm font-semibold text-ink hover:bg-slate-50 has-[:focus-visible]:ring-2 md:min-h-[42px]";
+
 export type FotoDipilih = { kunci: string; blob: Blob; url: string };
 
 /**
@@ -43,9 +46,29 @@ export function PilihFoto({
   id?: string;
 }) {
   const input = useRef<HTMLInputElement>(null);
+  const inputKamera = useRef<HTMLInputElement>(null);
+  const pembungkus = useRef<HTMLDivElement>(null);
+  const [menuBuka, setMenuBuka] = useState(false);
   const [memproses, setMemproses] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const sisa = MAKS_FOTO - jumlahSekarang;
+
+  // Tutup menu pilihan saat klik di luar atau menekan Escape.
+  useEffect(() => {
+    if (!menuBuka) return;
+    const luar = (e: MouseEvent | TouchEvent) => {
+      if (!pembungkus.current?.contains(e.target as Node)) setMenuBuka(false);
+    };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenuBuka(false);
+    document.addEventListener("mousedown", luar);
+    document.addEventListener("touchstart", luar);
+    document.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("mousedown", luar);
+      document.removeEventListener("touchstart", luar);
+      document.removeEventListener("keydown", esc);
+    };
+  }, [menuBuka]);
 
   async function pilih(files: FileList | null) {
     if (!files?.length) return;
@@ -71,22 +94,55 @@ export function PilihFoto({
     } finally {
       setMemproses(false);
       if (input.current) input.current.value = "";
+      if (inputKamera.current) inputKamera.current.value = "";
     }
   }
 
   return (
     <div className="flex flex-col gap-1.5">
-      <input ref={input} id={id} type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple className="sr-only" onChange={(e) => void pilih(e.target.files)} disabled={sisa <= 0 || memproses} aria-describedby={`${id}-petunjuk`} />
-      <label
-        htmlFor={id}
-        className={cx(
-          "inline-flex min-h-11 cursor-pointer items-center gap-2 self-start rounded-lg border border-slate-300 bg-surface px-3.5 text-sm font-semibold text-ink hover:bg-slate-50 has-[:focus-visible]:ring-2 md:min-h-[42px]",
-          (sisa <= 0 || memproses) && "pointer-events-none opacity-50",
+      <div ref={pembungkus} className="relative self-start">
+        <input ref={input} id={id} type="file" accept="image/jpeg,image/png,image/webp,image/*" multiple className="sr-only" tabIndex={-1} onChange={(e) => void pilih(e.target.files)} disabled={sisa <= 0 || memproses} aria-describedby={`${id}-petunjuk`} />
+        {/* capture="environment": di HP langsung membuka kamera belakang; di laptop jatuh kembali ke pemilih berkas. */}
+        <input ref={inputKamera} id={`${id}-kamera`} type="file" accept="image/*" capture="environment" className="sr-only" tabIndex={-1} onChange={(e) => void pilih(e.target.files)} disabled={sisa <= 0 || memproses} />
+        <button
+          type="button"
+          aria-haspopup="menu"
+          aria-expanded={menuBuka}
+          aria-controls={`${id}-menu`}
+          disabled={sisa <= 0 || memproses}
+          onClick={() => setMenuBuka((b) => !b)}
+          className={cx(gayaTombol, "disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2")}
+        >
+          <Ikon nama={memproses ? "spinner" : "plus"} className={memproses ? "animate-spin motion-reduce:animate-none" : undefined} />
+          {memproses ? "Memproses foto…" : label}
+        </button>
+        {menuBuka && (
+          <div id={`${id}-menu`} role="menu" aria-label="Pilih sumber foto" className="absolute left-0 z-20 mt-1 flex w-56 flex-col overflow-hidden rounded-lg border border-slate-300 bg-surface shadow-lg">
+            <button
+              type="button"
+              role="menuitem"
+              className="min-h-11 px-3.5 text-left text-sm font-semibold text-ink hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none"
+              onClick={() => {
+                setMenuBuka(false);
+                inputKamera.current?.click();
+              }}
+            >
+              Ambil Foto
+            </button>
+            <button
+              type="button"
+              role="menuitem"
+              className="min-h-11 border-t border-slate-200 px-3.5 text-left text-sm font-semibold text-ink hover:bg-slate-50 focus-visible:bg-slate-50 focus-visible:outline-none"
+              onClick={() => {
+                setMenuBuka(false);
+                input.current?.click();
+              }}
+            >
+              Pilih dari Galeri
+            </button>
+          </div>
         )}
-      >
-        <Ikon nama={memproses ? "spinner" : "plus"} className={memproses ? "animate-spin motion-reduce:animate-none" : undefined} />
-        {memproses ? "Memproses foto…" : label}
-      </label>
+      </div>
       <p id={`${id}-petunjuk`} className="text-xs text-muted">
         Opsional, maksimal {MAKS_FOTO} foto. Foto diperkecil otomatis sebelum diunggah. {sisa > 0 ? `Sisa ${sisa}.` : "Jumlah maksimal tercapai."}
       </p>
