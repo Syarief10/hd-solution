@@ -5,7 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 
-import { Badge, ButtonLink, Card, CardHeader, cx, EmptyState, Ikon, SkeletonTable, StatusBadge, type NamaIkon } from "@/components/ui";
+import { Badge, ButtonLink, Card, CardHeader, cx, EmptyState, Ikon, SkeletonDasbor, SkeletonTable, StatusBadge, type NamaIkon } from "@/components/ui";
 import { GrafikPendapatan } from "@/components/dashboard/GrafikPendapatan";
 import { GaransiAkanBerakhir } from "@/components/dashboard/GaransiAkanBerakhir";
 import { PemberitahuanGagal } from "@/components/dashboard/PemberitahuanGagal";
@@ -84,7 +84,7 @@ async function AktivitasTerbaru() {
           <div className="min-w-0 text-[13px]">
             <p className="text-ink">
               {a.tiket_id && a.nomor_tiket ? (
-                <Link href={`/tiket/${a.tiket_id}`} className="font-semibold text-primary tabular-nums hover:underline">
+                <Link href={`/tiket/${a.tiket_id}`} className="font-semibold text-link tabular-nums hover:underline">
                   {a.nomor_tiket}
                 </Link>
               ) : (
@@ -125,7 +125,7 @@ async function IsiDasbor() {
           keterangan={
             <>
               Melewati estimasi selesai ·{" "}
-              <Link href="/tiket?telat=terlambat" className="font-semibold text-primary hover:underline">
+              <Link href="/tiket?telat=terlambat" className="font-semibold text-link hover:underline">
                 Lihat antrean
               </Link>
             </>
@@ -139,7 +139,7 @@ async function IsiDasbor() {
           keterangan={
             <>
               {pendapatanHariIni.jumlah} transaksi ·{" "}
-              <Link href="/rekap" className="font-semibold text-primary hover:underline">
+              <Link href="/rekap" className="font-semibold text-link hover:underline">
                 Lihat rekap
               </Link>
             </>
@@ -152,7 +152,7 @@ async function IsiDasbor() {
           judul="Pendapatan 7 Hari Terakhir"
           keterangan={`Total ${formatRupiah(ringkas(transaksi7).total)}`}
           aksi={
-            <Link href="/rekap?periode=mingguan" className="text-[13px] font-semibold text-primary hover:underline">
+            <Link href="/rekap?periode=mingguan" className="text-[13px] font-semibold text-link hover:underline">
               Rekap lengkap
             </Link>
           }
@@ -168,7 +168,7 @@ async function IsiDasbor() {
             judul="Prioritas Pengerjaan"
             keterangan="Diurutkan dengan skor AHP-SAW: tenggat, keterlambatan, status diam, nilai servis, dan lama menunggu diambil"
             aksi={
-              <Link href="/tiket" className="text-[13px] font-semibold text-primary hover:underline">
+              <Link href="/tiket" className="text-[13px] font-semibold text-link hover:underline">
                 Lihat semua antrean
               </Link>
             }
@@ -204,7 +204,7 @@ async function IsiDasbor() {
                     {antrean.map((t) => (
                       <tr key={t.tiket_id} className={cx("border-b border-border last:border-b-0", t.hariTerlambat > 0 && "bg-red-50/60")}>
                         <td className="px-4 py-3">
-                          <Link href={`/tiket/${t.tiket_id}`} className="font-semibold whitespace-nowrap text-primary tabular-nums hover:underline">
+                          <Link href={`/tiket/${t.tiket_id}`} className="font-semibold whitespace-nowrap text-link tabular-nums hover:underline">
                             {t.nomor_tiket}
                           </Link>
                         </td>
@@ -336,7 +336,7 @@ export default function Page() {
           </span>
         </div>
       </div>
-      <Suspense fallback={<SkeletonTable baris={6} label="Memuat dashboard…" />}>
+      <Suspense fallback={<SkeletonDasbor />}>
         <IsiDasbor />
       </Suspense>
     </div>

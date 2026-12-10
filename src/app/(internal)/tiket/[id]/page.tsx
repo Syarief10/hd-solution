@@ -10,7 +10,7 @@ import { NavTab } from "./nav-tab";
 import { PanelPemberitahuan } from "./pemberitahuan-klien";
 import { susunPesanTiket } from "@/lib/tiket/pesan";
 import { isAktif } from "@/lib/tiket/status";
-import { SkeletonTable } from "@/components/ui";
+import { SkeletonDetailTiket } from "@/components/ui";
 import { alamatAplikasi } from "@/lib/alamat";
 import { ambilDetailTiket, tabAktif, urlFotoTiket } from "@/lib/tiket/detail";
 import { createClient } from "@/lib/supabase/server";
@@ -36,7 +36,7 @@ async function IsiDetail({ params, searchParams }: Props) {
   return (
     <>
       <nav aria-label="Jejak" className="hidden text-[13px] text-muted md:block">
-        <Link href="/tiket" className="text-primary hover:underline">
+        <Link href="/tiket" className="text-link hover:underline">
           Tiket Servis
         </Link>
         <span aria-hidden="true" className="mx-2">
@@ -74,7 +74,7 @@ async function IsiDetail({ params, searchParams }: Props) {
 export default function Page(props: Props) {
   return (
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-4 px-4 py-5 md:gap-5 md:px-8 md:py-7">
-      <Suspense fallback={<SkeletonTable baris={6} label="Memuat detail tiket…" />}>
+      <Suspense fallback={<SkeletonDetailTiket />}>
         <IsiDetail {...props} />
       </Suspense>
     </div>

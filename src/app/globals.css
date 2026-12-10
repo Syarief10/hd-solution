@@ -6,15 +6,19 @@
  * Aplikasi hanya punya tema terang, sesuai mockup.
  */
 @theme {
-  --color-primary: #1d4ed8;
-  --color-primary-hover: #1e40af;
-  --color-primary-soft: #eff4ff;
+  --color-link-hover: #78350f;
+  --color-primary: #1c1917;
+  --color-primary-hover: #000000;
+  --color-primary-soft: #fef9c3;
+  --color-link: #92400e;
+  --color-accent: #facc15;
+  --color-brand: #141414;
   --color-teal: #0f766e;
-  --color-bg: #f4f6f9;
+  --color-bg: #f7f5f0;
   --color-surface: #ffffff;
-  --color-border: #e3e8ef;
-  --color-ink: #0f172a;
-  --color-muted: #475569;
+  --color-border: #e7e2d6;
+  --color-ink: #1c1917;
+  --color-muted: #57534e;
   --color-danger: #dc2626;
   --color-danger-soft: #fef2f2;
 
@@ -25,6 +29,22 @@
 
 :root {
   color-scheme: light;
+}
+
+/* Tailwind 4 membiarkan kursor tombol berupa panah; semua kontrol yang bisa diklik memakai tangan. */
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary,
+  select,
+  label[for],
+  input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"], [type="file"]):not(:disabled) {
+    cursor: pointer;
+  }
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
 }
 
 body {

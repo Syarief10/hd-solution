@@ -6,7 +6,7 @@ import QRCode from "qrcode";
 import { Suspense } from "react";
 
 import { TombolCetak } from "./tombol-cetak";
-import { ButtonLink, SkeletonTable } from "@/components/ui";
+import { ButtonLink, SkeletonTandaTerima } from "@/components/ui";
 import { formatNomorWa, formatTanggalWaktu } from "@/lib/format";
 import { formatToken, pathStatus } from "@/lib/tiket/kode-akses";
 import { alamatAplikasi } from "@/lib/alamat";
@@ -110,7 +110,7 @@ export default function Page({ params }: { params: Promise<{ id: string }> }) {
         </ButtonLink>
         <TombolCetak />
       </div>
-      <Suspense fallback={<SkeletonTable baris={6} label="Memuat tanda terima…" className="mx-auto w-full max-w-[560px]" />}>
+      <Suspense fallback={<SkeletonTandaTerima />}>
         <IsiTandaTerima params={params} />
       </Suspense>
     </div>

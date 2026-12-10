@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { GrafikPendapatan } from "@/components/dashboard/GrafikPendapatan";
-import { Card, CardHeader, cx, EmptyState, kelasTombol, SkeletonTable } from "@/components/ui";
+import { Card, CardHeader, cx, EmptyState, kelasTombol, SkeletonRekap } from "@/components/ui";
 import { ambilTransaksi } from "@/lib/transaksi";
 import { formatRupiah, formatTanggal, formatTanggalWaktu, tanggalJakarta } from "@/lib/format";
 import { bacaPeriode, JENIS_PERIODE, labelMetode, queryPeriode, ringkas, seriHarian, type JenisPeriode, type Periode } from "@/lib/rekap";
@@ -149,7 +149,7 @@ async function IsiRekap({ searchParams }: Props) {
                     <td className="px-4 py-3 whitespace-nowrap tabular-nums">{formatTanggalWaktu(t.created_at)}</td>
                     <td className="px-3 py-3">
                       {t.tiket_id ? (
-                        <Link href={`/tiket/${t.tiket_id}`} className="font-semibold whitespace-nowrap text-primary tabular-nums hover:underline">
+                        <Link href={`/tiket/${t.tiket_id}`} className="font-semibold whitespace-nowrap text-link tabular-nums hover:underline">
                           {t.nomor_tiket}
                         </Link>
                       ) : (
@@ -184,7 +184,7 @@ async function IsiRekap({ searchParams }: Props) {
 export default function Page(props: Props) {
   return (
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-4 px-4 py-5 md:gap-5 md:px-8 md:py-7">
-      <Suspense fallback={<SkeletonTable baris={6} label="Memuat rekap…" />}>
+      <Suspense fallback={<SkeletonRekap />}>
         <IsiRekap {...props} />
       </Suspense>
     </div>

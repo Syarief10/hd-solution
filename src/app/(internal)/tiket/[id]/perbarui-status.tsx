@@ -220,7 +220,7 @@ export function PerbaruiStatus(props: Props) {
                     <Ikon nama="info" className="mt-0.5 size-3.5" />
                     <span>
                       Untuk menyelesaikan tiket, gunakan <strong>Terima Pembayaran &amp; Tutup Tiket</strong> di{" "}
-                      <Link href={`/tiket/${tiketId}?tab=transaksi`} onClick={tutup} className="font-semibold text-primary hover:underline">
+                      <Link href={`/tiket/${tiketId}?tab=transaksi`} onClick={tutup} className="font-semibold text-link hover:underline">
                         tab Transaksi
                       </Link>
                       .
@@ -231,7 +231,7 @@ export function PerbaruiStatus(props: Props) {
             )}
 
             {ke && butuhBiaya(t.status, ke) && (
-              <div className="flex flex-col gap-3 rounded-lg border border-blue-200 bg-primary-soft/60 p-3.5">
+              <div className="flex flex-col gap-3 rounded-lg border border-amber-200 bg-primary-soft/60 p-3.5">
                 <p className="text-[13px] font-semibold text-primary">Informasi wajib untuk “{STATUS.siap_diambil.label}”</p>
                 <label className="flex min-h-11 cursor-pointer items-center gap-2.5 text-sm">
                   <input type="checkbox" checked={isian.pengujianLolos} onChange={(e) => ubah({ pengujianLolos: e.target.checked })} className="size-5 accent-primary" />

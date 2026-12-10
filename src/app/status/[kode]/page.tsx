@@ -7,7 +7,7 @@ import { Suspense } from "react";
 
 import { KartuBantuan, KerangkaPelanggan, TombolHubungi } from "../bagian";
 import { FormCekStatus } from "../form-cek-status";
-import { cx, ErrorBanner, Ikon, SkeletonTable } from "@/components/ui";
+import { cx, ErrorBanner, Ikon, SkeletonStatusPelanggan } from "@/components/ui";
 import { formatRupiah, formatTanggal, formatTanggalPanjang, formatTanggalWaktu } from "@/lib/format";
 import {
   bacaPortal,
@@ -82,7 +82,7 @@ function DetailProgres({ d }: { d: DataPortal }) {
         </div>
       </Kartu>
 
-      <section className={cx("flex items-start gap-3 rounded-card border p-4", langkah.perluTindakan ? "border-amber-300 bg-amber-50" : "border-blue-200 bg-primary-soft")}>
+      <section className={cx("flex items-start gap-3 rounded-card border p-4", langkah.perluTindakan ? "border-amber-300 bg-amber-50" : "border-amber-200 bg-primary-soft")}>
         <Ikon nama={langkah.perluTindakan ? "alert" : "info"} className={cx("mt-0.5 size-5", langkah.perluTindakan ? "text-amber-700" : "text-primary")} />
         <div>
           <h2 className="font-bold text-ink">Langkah berikutnya</h2>
@@ -210,7 +210,7 @@ async function IsiStatus({ params }: { params: Promise<{ kode: string }> }) {
 export default function Page({ params }: { params: Promise<{ kode: string }> }) {
   return (
     <KerangkaPelanggan keluar>
-      <Suspense fallback={<SkeletonTable baris={6} label="Memuat status servis…" />}>
+      <Suspense fallback={<SkeletonStatusPelanggan />}>
         <IsiStatus params={params} />
       </Suspense>
     </KerangkaPelanggan>

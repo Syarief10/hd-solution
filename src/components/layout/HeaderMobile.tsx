@@ -33,10 +33,10 @@ export function HeaderMobile() {
           <form action={keluar}>
             <button
               type="submit"
-              className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-medium text-ink hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="flex min-h-11 w-full items-center gap-2.5 rounded-lg px-2.5 text-sm font-semibold text-red-700 hover:bg-danger-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger"
             >
               <Ikon nama="logout" />
-              Keluar
+              Logout
             </button>
           </form>
         </div>

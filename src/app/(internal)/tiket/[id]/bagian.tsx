@@ -141,7 +141,7 @@ export function HeaderTiket({ t, sekarang, wa }: { t: DetailTiket; sekarang: Dat
 }
 
 const GAYA_KONDISI: Record<Kondisi["nada"], { kotak: string; ikon: NamaIkon; teksIkon: string }> = {
-  info: { kotak: "border-blue-200 bg-primary-soft/60", ikon: "info", teksIkon: "text-primary" },
+  info: { kotak: "border-amber-200 bg-primary-soft/60", ikon: "info", teksIkon: "text-primary" },
   peringatan: { kotak: "border-amber-300 bg-amber-50", ikon: "hourglass", teksIkon: "text-amber-800" },
   sukses: { kotak: "border-teal-200 bg-teal-50", ikon: "checkCircle", teksIkon: "text-teal" },
   bahaya: { kotak: "border-red-200 bg-danger-soft", ikon: "alert", teksIkon: "text-red-700" },

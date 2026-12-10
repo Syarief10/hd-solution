@@ -6,7 +6,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { FilterTiket } from "./filter-tiket";
-import { Badge, ButtonLink, Card, cx, EmptyState, Ikon, kelasTombol, SkeletonTable, StatusBadge } from "@/components/ui";
+import { Badge, ButtonLink, Card, cx, EmptyState, Ikon, kelasTombol, SkeletonDaftarTiket, StatusBadge } from "@/components/ui";
 import { formatNomorWa, formatTanggal } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { ambilTiketDaftar } from "@/lib/tiket/ambil-daftar";
@@ -285,7 +285,7 @@ async function Isi({ searchParams }: Props) {
       </Card>
 
       {f.segmen === "prioritas" && (
-        <div role="note" className="flex gap-2.5 rounded-card border border-blue-200 bg-primary-soft p-4 text-[13px] leading-relaxed text-blue-900">
+        <div role="note" className="flex gap-2.5 rounded-card border border-amber-200 bg-primary-soft p-4 text-[13px] leading-relaxed text-amber-900">
           <Ikon nama="info" className="mt-0.5 shrink-0" />
           <p>
             Urutan ini adalah <strong>saran</strong> untuk membantu Anda menentukan tindakan. Tiket terbuka diurutkan dengan skor AHP-SAW
@@ -295,7 +295,7 @@ async function Isi({ searchParams }: Props) {
         </div>
       )}
 
-      <Suspense key={queryFilter(f)} fallback={<Card><SkeletonTable baris={6} kolom={6} label="Memuat tiket…" /></Card>}>
+      <Suspense key={queryFilter(f)} fallback={<SkeletonDaftarTiket denganJudul={false} />}>
         <IsiDaftar f={f} />
       </Suspense>
     </>
@@ -305,7 +305,7 @@ async function Isi({ searchParams }: Props) {
 export default function Page(props: Props) {
   return (
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-4 px-4 py-5 md:gap-5 md:px-8 md:py-7">
-      <Suspense fallback={<SkeletonTable baris={6} label="Memuat tiket…" />}>
+      <Suspense fallback={<SkeletonDaftarTiket />}>
         <Isi {...props} />
       </Suspense>
     </div>

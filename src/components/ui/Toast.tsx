@@ -87,7 +87,7 @@ function KartuToast({ toast, onTutup }: { toast: ToastAktif; onTutup: (id: numbe
         <strong className="text-sm text-ink">{toast.judul}</strong>
         {toast.keterangan && <span className="text-muted">{toast.keterangan}</span>}
         {toast.tautan && (
-          <Link href={toast.tautan.href} className="mt-0.5 font-semibold text-primary hover:underline" onClick={() => onTutup(toast.id)}>
+          <Link href={toast.tautan.href} className="mt-0.5 font-semibold text-link hover:underline" onClick={() => onTutup(toast.id)}>
             {toast.tautan.label}
           </Link>
         )}

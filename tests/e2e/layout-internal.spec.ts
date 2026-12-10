@@ -51,9 +51,9 @@ test.describe("@login layout desktop", () => {
     await expect(page).toHaveURL(/\/tiket$/);
   });
 
-  test("tombol Keluar mengakhiri sesi", async ({ page }) => {
+  test("tombol Logout mengakhiri sesi", async ({ page }) => {
     await masuk(page);
-    await page.getByRole("button", { name: "Keluar" }).first().click();
+    await page.getByRole("button", { name: "Logout" }).first().click();
     await expect(page).toHaveURL(/\/login$/);
     await page.goto("/dashboard");
     await expect(page).toHaveURL(/\/login\?next=%2Fdashboard$/);
@@ -81,10 +81,10 @@ test.describe("@login layout mobile", () => {
     expect(lebar).toBeLessThanOrEqual(390);
   });
 
-  test("menu akun berisi Keluar", async ({ page }) => {
+  test("menu akun berisi Logout", async ({ page }) => {
     await masuk(page);
     await page.getByLabel("Menu akun").click();
-    await page.getByRole("button", { name: "Keluar" }).click();
+    await page.getByRole("button", { name: "Logout" }).click();
     await expect(page).toHaveURL(/\/login$/);
   });
 });
