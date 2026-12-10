@@ -24,7 +24,7 @@ export async function GaransiAkanBerakhir() {
           <h2 className="text-[15px] font-bold text-ink">Garansi Akan Berakhir</h2>
           <p className="text-xs text-muted">Berakhir dalam 14 hari ke depan</p>
         </div>
-        <Link href="/garansi?status=akan_berakhir" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-primary hover:underline md:min-h-0">
+        <Link href="/garansi?status=akan_berakhir" className="inline-flex min-h-11 items-center text-[13px] font-semibold text-link hover:underline md:min-h-0">
           Lihat garansi
         </Link>
       </div>
@@ -39,7 +39,7 @@ export async function GaransiAkanBerakhir() {
                 <p className="font-semibold break-words text-ink">{g.nama_komponen}</p>
                 <p className="text-muted">
                   {g.nama_pelanggan} ·{" "}
-                  <Link href={`/tiket/${g.tiket_id}?tab=komponen`} className="font-semibold text-primary tabular-nums hover:underline">
+                  <Link href={`/tiket/${g.tiket_id}?tab=komponen`} className="font-semibold text-link tabular-nums hover:underline">
                     {g.nomor_tiket}
                   </Link>
                 </p>

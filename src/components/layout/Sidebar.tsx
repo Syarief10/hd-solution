@@ -30,22 +30,23 @@ export function Sidebar() {
         />
       </Suspense>
 
-      <div className="mt-auto flex items-center gap-2.5 rounded-[10px] border border-slate-100 bg-slate-50 p-3">
-        <span aria-hidden="true" className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-teal-100 text-[13px] font-bold text-teal-800">
-          PT
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="text-[13px] font-semibold text-ink">Pemilik / Teknisi</span>
-          <span className="text-xs text-muted">Akun internal</span>
-        </span>
+      <div className="mt-auto flex flex-col gap-2">
+        <div className="flex items-center gap-2.5 rounded-[10px] border border-slate-100 bg-slate-50 p-3">
+          <span aria-hidden="true" className="flex size-[34px] shrink-0 items-center justify-center rounded-full bg-teal-100 text-[13px] font-bold text-teal-800">
+            PT
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+            <span className="text-[13px] font-semibold text-ink">Pemilik / Teknisi</span>
+            <span className="text-xs text-muted">Akun internal</span>
+          </span>
+        </div>
         <form action={keluar}>
           <button
             type="submit"
-            aria-label="Keluar"
-            title="Keluar"
-            className="flex size-11 items-center justify-center rounded-lg text-muted hover:bg-slate-200 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-danger-soft text-sm font-semibold text-red-700 hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger cursor-pointer"
           >
             <Ikon nama="logout" className="size-[18px]" />
+            Logout
           </button>
         </form>
       </div>

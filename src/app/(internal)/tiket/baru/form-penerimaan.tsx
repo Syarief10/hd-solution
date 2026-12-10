@@ -242,7 +242,7 @@ export function FormPenerimaan() {
                         ubah("nama", saranNama);
                         setSaranNama(null);
                       }}
-                      className="min-h-11 font-semibold text-primary hover:underline md:min-h-0"
+                      className="min-h-11 font-semibold text-link hover:underline md:min-h-0"
                     >
                       Pakai nama ini
                     </button>
@@ -423,7 +423,7 @@ export function FormPenerimaan() {
               <Button
                 varian="hantu"
                 ikon="plus"
-                className="self-start px-2 text-primary hover:text-primary-hover"
+                className="self-start px-2 text-link hover:text-ink"
                 onClick={() => setIsian((s) => ({ ...s, kelengkapan: [...s.kelengkapan, { nama: "", diserahkan: true, keterangan: "" }] }))}
               >
                 Tambah item lain
@@ -434,7 +434,7 @@ export function FormPenerimaan() {
         </div>
 
         <aside aria-labelledby="judul-ringkasan" className="lg:sticky lg:top-4">
-          <Card className="flex flex-col gap-3.5 border-blue-200 p-4 md:p-5">
+          <Card className="flex flex-col gap-3.5 border-amber-200 p-4 md:p-5">
             <div>
               <h2 id="judul-ringkasan" className="flex items-center gap-2.5 text-[15px] font-bold text-ink">
                 <span aria-hidden="true" className="flex size-6 items-center justify-center rounded-md bg-primary-soft text-xs text-primary">

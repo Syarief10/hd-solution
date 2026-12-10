@@ -42,7 +42,7 @@ export function DaftarNavBawah({ pathname }: { pathname: string }) {
         aria-current={tiketBaruAktif ? "page" : undefined}
         className="-mt-6.5 flex flex-1 flex-col items-center gap-1 rounded-lg text-[11px] font-bold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
-        <span className="flex size-[54px] items-center justify-center rounded-2xl bg-primary text-white shadow-[0_6px_14px_rgba(29,78,216,0.35)]">
+        <span className="flex size-[54px] items-center justify-center rounded-2xl bg-primary text-white shadow-[0_6px_14px_rgba(0,0,0,0.3)]">
           <Ikon nama="plus" className="size-6" />
         </span>
         Tiket Baru

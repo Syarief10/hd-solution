@@ -10,7 +10,7 @@ export default function Page() {
   return (
     <div className="mx-auto flex w-full max-w-[1240px] flex-col gap-5 px-4 py-5 md:px-8 md:py-7">
       <nav aria-label="Jejak" className="hidden text-[13px] text-muted md:block">
-        <Link href="/tiket" className="text-primary hover:underline">
+        <Link href="/tiket" className="text-link hover:underline">
           Tiket Servis
         </Link>
         <span aria-hidden="true" className="mx-2">

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
-import { Badge, ButtonLink, Card, cx, EmptyState, SkeletonTable, type NadaLencana } from "@/components/ui";
+import { Badge, ButtonLink, Card, cx, EmptyState, SkeletonGaransi, type NadaLencana } from "@/components/ui";
 import { formatTanggal } from "@/lib/format";
 import { bacaFilter, cocokCari, FILTER_GARANSI, jumlahPerFilter, labelLama, saringGaransi, sisaMasa, type BarisGaransi, type FilterGaransi } from "@/lib/garansi";
 import { createClient } from "@/lib/supabase/server";
@@ -153,7 +153,7 @@ async function IsiGaransi({ searchParams }: Props) {
                       <span className="block text-xs text-muted">{b.merk_tipe ?? "—"}</span>
                     </td>
                     <td className="px-4 py-3">
-                      <Link href={`/tiket/${b.tiket_id}?tab=komponen`} className="font-semibold whitespace-nowrap text-primary tabular-nums hover:underline">
+                      <Link href={`/tiket/${b.tiket_id}?tab=komponen`} className="font-semibold whitespace-nowrap text-link tabular-nums hover:underline">
                         {b.nomor_tiket}
                       </Link>
                     </td>
@@ -185,7 +185,7 @@ async function IsiGaransi({ searchParams }: Props) {
                 </div>
                 <p className="text-[13px] text-slate-700">
                   {b.nama_pelanggan} · {b.merk_tipe ?? "—"} ·{" "}
-                  <Link href={`/tiket/${b.tiket_id}?tab=komponen`} className="inline-flex min-h-11 items-center font-semibold text-primary tabular-nums hover:underline">
+                  <Link href={`/tiket/${b.tiket_id}?tab=komponen`} className="inline-flex min-h-11 items-center font-semibold text-link tabular-nums hover:underline">
                     {b.nomor_tiket}
                   </Link>
                 </p>
@@ -216,7 +216,7 @@ export default function Page(props: Props) {
         <h1 className="text-[22px] font-bold tracking-tight text-ink md:text-[26px]">Garansi Komponen</h1>
         <p className="mt-1 text-sm text-muted">Komponen pengganti yang terpasang lewat tiket servis. “Akan berakhir” = sisa 14 hari atau kurang.</p>
       </div>
-      <Suspense fallback={<SkeletonTable baris={6} label="Memuat garansi…" />}>
+      <Suspense fallback={<SkeletonGaransi />}>
         <IsiGaransi {...props} />
       </Suspense>
     </div>
