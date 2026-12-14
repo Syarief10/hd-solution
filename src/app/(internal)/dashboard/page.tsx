@@ -329,11 +329,6 @@ export default function Page() {
           <ButtonLink href="/tiket" varian="sekunder">
             Lihat Semua Tiket
           </ButtonLink>
-          <span className="hidden md:inline-flex">
-            <ButtonLink href="/tiket/baru" ikon="plus">
-              Tiket Baru
-            </ButtonLink>
-          </span>
         </div>
       </div>
       <Suspense fallback={<SkeletonDasbor />}>
