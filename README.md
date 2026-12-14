@@ -34,6 +34,14 @@ E2E memakai Chrome yang terpasang di komputer. Tes e2e tidak boleh menyimpan dat
 
 Cek koneksi Supabase: buka `http://localhost:3000/api/kesehatan`, hasilnya harus `{"ok":true,"supabase":"tersambung"}`.
 
+## Deploy ke Vercel
+1. Pemilik repo mengimpor proyek di Vercel (framework Next.js terdeteksi otomatis).
+2. Isi variabel dari `.env.example` di Settings > Environment Variables. `NEXT_PUBLIC_APP_URL` diisi setelah alamat situs diketahui, lalu deploy ulang.
+3. Region fungsi diatur ke Singapura (`sin1`) lewat `vercel.json`, sama dengan region database.
+4. Setelah deploy, buka `/api/kesehatan`, hasilnya harus `{"ok":true,"supabase":"tersambung"}`.
+
+Paket Vercel Hobby hanya untuk pemakaian non-komersial. Untuk operasional toko, pakai paket berbayar atau hosting lain.
+
 ## Supabase
 - Variabel lingkungan ada di `.env.example` (URL proyek dan kunci publishable/anon). Isi juga di Vercel: Settings > Environment Variables. Kunci `service_role` tidak dipakai dan tidak boleh ada di repo.
 - Klien: `src/lib/supabase/client.ts` (Client Component) dan `src/lib/supabase/server.ts` (Server Component, Server Function, Route Handler).
@@ -50,4 +58,4 @@ Alternatif tanpa CLI: alat `generate_typescript_types` di konektor MCP Supabase,
 Proyek dibuat dengan `create-next-app` (Next.js App Router, TypeScript, Tailwind CSS, ESLint, folder `src/`).
 
 ## Dokumentasi
-Dokumen perancangan (proposal, BPMN, ERD, mockup, progress) disimpan di luar repo: _tambahkan link di sini_.
+Dokumen perancangan (proposal, BPMN, ERD, mockup, progress) disimpan di luar repo. Minta aksesnya ke tim.
