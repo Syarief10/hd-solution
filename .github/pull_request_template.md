@@ -1,11 +1,11 @@
 ## Perubahan
 
-## Issue terkait
-Closes #
-
 ## Cara uji
 
 ## Screenshot (390 px dan 1440 px, untuk perubahan tampilan)
+
+## Penggunaan AI
+<!-- Tulis bagian mana yang dibantu AI, untuk deklarasi tugas akhir. Isi "tidak ada" jika tidak dipakai. -->
 
 ## Checklist (Definition of Done)
 - [ ] Kriteria penerimaan terpenuhi dan sesuai mockup, termasuk kondisi loading, kosong, gagal, dan berhasil yang relevan
