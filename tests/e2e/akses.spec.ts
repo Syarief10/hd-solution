@@ -13,7 +13,7 @@ test("rute internal tanpa login diarahkan ke login sambil membawa halaman asal",
 test("dasbor tanpa login diarahkan ke login", async ({ page }) => {
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/login\?next=%2Fdashboard$/);
-  await expect(page.getByRole("heading", { name: "Masuk" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Selamat datang" })).toBeVisible();
 });
 
 test.describe("@login dengan akun uji", () => {
