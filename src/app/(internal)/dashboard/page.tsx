@@ -42,14 +42,14 @@ function Kartu({ judul, nilai, keterangan, ikon, bahaya = false, className }: { 
   );
 }
 
-const IKON_AKTIVITAS: Record<Aktivitas["jenis"], NamaIkon> = { "tiket-baru": "inbox", status: "pulse", pembayaran: "cash" };
+const IKON_AKTIVITAS: Record<Aktivitas["jenis"], NamaIkon> = { "tiket-baru": "inbox", status: "pulse", biaya: "cash", pembayaran: "cash" };
 
 async function ambilAktivitas() {
   const db = await createClient();
   const [riwayat, transaksi] = await Promise.all([
     db
       .from("riwayat_status")
-      .select("status, created_at, tiket_id, tiket ( nomor_tiket, perangkat ( merk_tipe, pelanggan ( nama ) ) )")
+      .select("status, created_at, tiket_id, catatan_teknis, tiket ( nomor_tiket, perangkat ( merk_tipe, pelanggan ( nama ) ) )")
       .order("created_at", { ascending: false })
       .limit(MAKS_AKTIVITAS),
     db.from("transaksi").select("nominal, created_at, tiket_id, tiket ( nomor_tiket )").order("created_at", { ascending: false }).limit(MAKS_AKTIVITAS),
@@ -64,6 +64,7 @@ async function ambilAktivitas() {
       nomor_tiket: r.tiket?.nomor_tiket ?? "",
       nama_pelanggan: r.tiket?.perangkat?.pelanggan?.nama ?? null,
       perangkat: r.tiket?.perangkat?.merk_tipe ?? null,
+      catatan_teknis: r.catatan_teknis,
     })),
     (transaksi.data ?? []).map((t) => ({ nominal: t.nominal, created_at: t.created_at, tiket_id: t.tiket_id, nomor_tiket: t.tiket?.nomor_tiket ?? null })),
   );

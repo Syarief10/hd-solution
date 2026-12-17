@@ -37,6 +37,8 @@ export type RiwayatAktivitas = {
   nomor_tiket: string;
   nama_pelanggan: string | null;
   perangkat: string | null;
+  /** Catatan baris riwayat. Perubahan biaya dicatat database sebagai baris riwayat berawalan "Biaya diubah". */
+  catatan_teknis?: string | null;
 };
 
 export type TransaksiAktivitas = {
@@ -47,7 +49,7 @@ export type TransaksiAktivitas = {
 };
 
 export type Aktivitas = {
-  jenis: "tiket-baru" | "status" | "pembayaran";
+  jenis: "tiket-baru" | "status" | "biaya" | "pembayaran";
   waktu: string;
   tiket_id: string | null;
   nomor_tiket: string | null;
@@ -55,10 +57,25 @@ export type Aktivitas = {
   status?: string;
 };
 
+const POLA_BIAYA_BARU = /^Biaya diubah .+? menjadi Rp\s?([\d.]+)/;
+
+/**
+ * Database mencatat perubahan biaya sebagai baris riwayat dengan status yang sedang berlaku
+ * ("Biaya diubah Rp0 menjadi Rp850.000: alasan"). Baris ini bukan perpindahan status.
+ * Mengembalikan teks aktivitas biaya, atau null jika baris itu perubahan status biasa.
+ */
+function teksPerubahanBiaya(catatan: string | null | undefined): string | null {
+  if (!catatan?.startsWith("Biaya diubah")) return null;
+  const angka = POLA_BIAYA_BARU.exec(catatan)?.[1];
+  return angka ? `biaya diubah menjadi ${formatRupiah(Number(angka.replace(/\./g, "")))}` : "biaya diubah";
+}
+
 /** Gabungkan riwayat status dan transaksi menjadi daftar aktivitas terbaru (maks. 6). */
 export function susunAktivitas(riwayat: RiwayatAktivitas[], transaksi: TransaksiAktivitas[], maks = MAKS_AKTIVITAS): Aktivitas[] {
-  const dariRiwayat: Aktivitas[] = riwayat.map((r) =>
-    r.status === "diterima"
+  const dariRiwayat: Aktivitas[] = riwayat.map((r) => {
+    const biaya = teksPerubahanBiaya(r.catatan_teknis);
+    if (biaya) return { jenis: "biaya", waktu: r.created_at, tiket_id: r.tiket_id, nomor_tiket: r.nomor_tiket, teks: biaya };
+    return r.status === "diterima"
       ? {
           jenis: "tiket-baru",
           waktu: r.created_at,
@@ -73,8 +90,8 @@ export function susunAktivitas(riwayat: RiwayatAktivitas[], transaksi: Transaksi
           nomor_tiket: r.nomor_tiket,
           status: r.status,
           teks: `status diperbarui ke ${STATUS[r.status as KodeStatus]?.label ?? r.status}`,
-        },
-  );
+        };
+  });
   const dariTransaksi: Aktivitas[] = transaksi.map((t) => ({
     jenis: "pembayaran",
     waktu: t.created_at,

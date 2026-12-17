@@ -61,6 +61,24 @@ describe("aktivitas terbaru", () => {
     expect(a[2].teks).toBe("tiket baru — Maya Anggraini, MacBook Air M1");
   });
 
+  it("perubahan biaya tampil sebagai aktivitas biaya, bukan perpindahan status", () => {
+    // Urutan nyata HD-2026-0040: Pengujian, biaya diubah (status masih Pengujian), Siap Diambil.
+    const urutan = [
+      { status: "pengujian", created_at: "2026-10-21T04:00:00Z", tiket_id: "t1", nomor_tiket: "HD-2026-0040", nama_pelanggan: null, perangkat: null, catatan_teknis: null },
+      { status: "pengujian", created_at: "2026-10-21T04:01:00Z", tiket_id: "t1", nomor_tiket: "HD-2026-0040", nama_pelanggan: null, perangkat: null, catatan_teknis: "Biaya diubah Rp0 menjadi Rp850.000: Biaya akhir ditetapkan saat Siap Diambil" },
+      { status: "siap_diambil", created_at: "2026-10-21T04:02:00Z", tiket_id: "t1", nomor_tiket: "HD-2026-0040", nama_pelanggan: null, perangkat: null, catatan_teknis: "Pengujian selesai" },
+    ];
+    const a = susunAktivitas(urutan, []);
+    expect(a.map((x) => x.teks)).toEqual(["status diperbarui ke Siap Diambil", "biaya diubah menjadi Rp 850.000", "status diperbarui ke Pengujian"]);
+    expect(a[1].jenis).toBe("biaya");
+    expect(a[1].status).toBeUndefined();
+  });
+
+  it("catatan biaya yang tidak terbaca tetap tidak dianggap perpindahan status", () => {
+    const [x] = susunAktivitas([{ ...riwayat[1], catatan_teknis: "Biaya diubah, format tidak dikenal" }], []);
+    expect(x.teks).toBe("biaya diubah");
+  });
+
   it("dibatasi maksimal 6 entri", () => {
     const banyak = Array.from({ length: 10 }, (_, i) => ({ ...riwayat[1], created_at: `2026-10-1${i}T00:00:00Z` }));
     expect(susunAktivitas(banyak, [])).toHaveLength(6);
