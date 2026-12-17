@@ -77,8 +77,8 @@ export function FormMasuk() {
             type="button"
             onClick={() => setTampilSandi((v) => !v)}
             aria-pressed={tampilSandi}
-            aria-label={tampilSandi ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-            title={tampilSandi ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+            aria-label={tampilSandi ? "Sembunyikan sandi" : "Tampilkan sandi"}
+            title={tampilSandi ? "Sembunyikan sandi" : "Tampilkan sandi"}
             className="absolute inset-y-1 right-1 flex w-10 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           >
             <IkonMata terbuka={tampilSandi} />
